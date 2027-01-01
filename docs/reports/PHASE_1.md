@@ -1,20 +1,21 @@
-# PHASE 1 — official asset ingest (not a from-scratch generator)
+# PHASE 1 — official asset ingest (Hand 2.3)
 
 ## Done
 
-- `assets/dexhand2/build/ingest_official.py` checks MJCF joint order, limits, mass vs spec
-- `assets/dexhand2/build/gen_derived.py` injects pad spheres fitted to official `*_tip.STL`
+- `assets/dexhand2/build/ingest_official.py` checks MJCF joint order, limits, Bare/Cover mass, mount mass vs spec; 2.1/2.2 joint-name identity
+- `assets/dexhand2/build/gen_derived.py` disables official `*_tip_sensor_frame` hulls and injects 3 mesh-fit spheres (`condim=4`), distal sphere pinned so the fingertip site is on the surface (gate 2 mm)
 - Identity `hand/coupling.py`
-- `scripts/check_upstream_drift.py`
+- `scripts/check_upstream_drift.py` pin: commit `21af8a04` tag **v2026.12.21**
 
 ## Not done (blocked)
 
 - MuJoCo 10 s no-jitter run in CI (optional extra `.[sim]`, not installed by default)
-- Convex-piece count / CoACD (official collision stays convex hull until derived simplified variant)
-- Hardware gain identification (scan config is in `eval/configs/l2_mujoco.yaml`)
+- Hardware gain identification (scan config is in `eval/configs/gain_scan.yaml`)
+- Deformable pad / skin (official Cover is rigid)
 
-## Official baseline (from cloned wuji-description)
+## Official baseline (wuji-description v2026.12.21)
 
-- 20 actuators, 5 fingertip sites, 10 contact excludes, skeleton mass 0.6207 kg
-- Tip STLs present, not used as collision in upstream MJCF (confirmed)
-- Hand 2 Beta 2 also exists upstream (tactile pad links). This repo targets Beta 1 unless `hardware_has_tactile` says otherwise.
+- 20 actuators, 5 fingertip sites, 15 contact excludes, Bare mass 0.6874 kg, Cover 0.7832 kg, mount 0.0621 kg
+- Root `{l,r}_mount`; no `_with_mount` files
+- Pad STLs `*_tip_sensor_frame.STL` **are** group-2 collision hulls upstream — derived assets replace them
+- 2.3 overview is a non-tactile prototype; sim still has sensor-frame links

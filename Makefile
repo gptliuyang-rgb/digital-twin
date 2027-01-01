@@ -1,4 +1,4 @@
-.PHONY: setup test lint check-spec build-assets eval-l0 eval-l1 eval-l2 ingest-official
+.PHONY: setup test lint check-spec build-assets eval-l0 eval-l1 eval-l2 ingest-official check-drift
 
 PYTHON ?= python3
 
@@ -28,3 +28,6 @@ eval-l1:
 
 eval-l2:
 	$(PYTHON) -m eval.l2_mujoco_closedloop --config eval/configs/l2_mujoco.yaml
+
+check-drift:
+	$(PYTHON) scripts/check_upstream_drift.py

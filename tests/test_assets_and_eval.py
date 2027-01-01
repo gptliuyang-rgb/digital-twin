@@ -12,12 +12,16 @@ from sim.qr_scanner import decode_image, make_qr_png, simulate_scan
 
 
 def test_ingest_official_when_cloned() -> None:
-    if not (DEFAULT_UPSTREAM / "hand2/hand2_beta1/body/mjcf/right.xml").is_file():
+    if not (DEFAULT_UPSTREAM / "hand2/hand2_3/body/mjcf/right.xml").is_file():
         pytest.skip("wuji-description not cloned")
     report = ingest()
     assert report["ok"], report["mismatches"]
     assert report["n_actuators"] == 20
-    assert report["skeleton_mass_kg"] == pytest.approx(0.6207)
+    assert report["skeleton_mass_kg"] == pytest.approx(0.6874)
+    assert report["cover_mass_kg"] == pytest.approx(0.7832)
+    assert report["mount_mass_kg"] == pytest.approx(0.0621)
+    assert report["compat"]["hand2_1"] == "ok"
+    assert report["compat"]["hand2_2"] == "ok"
 
 
 def test_modality_tracks_joint_order() -> None:

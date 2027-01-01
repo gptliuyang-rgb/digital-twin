@@ -2,15 +2,20 @@
 
 Read official pages before editing `dexhand2_spec.yaml`. Local clones: `scripts/bootstrap_resources.sh`.
 
-## Wuji Hand 2
+Pinned description revision: **v2026.12.21** (`21af8a041ede95e8e8c9993db85a2dd7c4646e72`), default model `hand2/hand2_3`.
 
-- Overview: https://docs.wuji.tech/docs/en/wuji-hand/latest/overview/
-- Usage constraints: https://docs.wuji.tech/docs/en/wuji-hand/latest/usage-constraints/
-- SDK: https://docs.wuji.tech/docs/zh/wuji-hand/latest/sdk-reference/
-- Description integration: https://docs.wuji.tech/docs/zh/wuji-description/latest/integration/
+## Wuji Hand 2.3 (current default)
+
+- About: https://docs.wuji.tech/en/wuji-hand2/v2.3/about
+- Specs (zh): https://docs.wuji.tech/zh/wuji-hand2/v2.3/specs.md
+- Load models: https://docs.wuji.tech/docs/en/wuji-hand2/v2.3/load-model
+- Docs index: https://docs.wuji.tech/llms.txt
 - Models: https://github.com/wuji-technology/wuji-description
 - Retargeting: https://github.com/wuji-technology/wuji-retargeting
-- Release notes: https://docs.wuji.tech/docs/zh/release-notes/
+- Release notes: https://docs.wuji.tech/en/release-notes
+- Product: https://wuji.tech/zh/
+
+Hand 2.2 / 2.1 docs remain valid for those hardware SKUs. This repo's contracts target 2.3.
 
 ## EngineAI T800
 

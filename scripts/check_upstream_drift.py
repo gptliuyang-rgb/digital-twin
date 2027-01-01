@@ -12,10 +12,11 @@ from interface.schema import REPO_ROOT
 UPSTREAM = REPO_ROOT / "third_party" / "wuji-description"
 PIN = REPO_ROOT / "assets" / "dexhand2" / "meta" / "upstream_pin.json"
 WATCH = [
-    "hand2/hand2_beta1/body/mjcf/right.xml",
-    "hand2/hand2_beta1/body/mjcf/left.xml",
-    "hand2/hand2_beta1/body/urdf/right.urdf",
-    "hand2/hand2_beta1/body/mjcf/right_with_mount.xml",
+    "hand2/hand2_3/body/mjcf/right.xml",
+    "hand2/hand2_3/body/mjcf/left.xml",
+    "hand2/hand2_3/body/urdf/right.urdf",
+    "hand2/hand2_3/body/mjcf/right_with_cover.xml",
+    "hand2/hand2_3/body/urdf/right_with_cover.urdf",
 ]
 
 
@@ -37,19 +38,33 @@ def snapshot() -> dict:
             commit = ref_path.read_text().strip() if ref_path.is_file() else None
         else:
             commit = ref
-    return {"commit": commit, "files": files}
+    return {
+        "commit": commit,
+        "tag": "v2026.12.21",
+        "model_revision": "hand2_3",
+        "files": files,
+    }
 
 
 def main() -> None:
     current = snapshot()
     if not PIN.is_file():
-        PIN.write_text(json.dumps(current, indent=2), encoding="utf-8")
+        PIN.write_text(json.dumps(current, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {PIN}")
         return
     pinned = json.loads(PIN.read_text(encoding="utf-8"))
-    drift = {k: (pinned["files"].get(k), current["files"].get(k)) for k in WATCH if pinned["files"].get(k) != current["files"].get(k)}
+    drift = {
+        k: (pinned.get("files", {}).get(k), current["files"].get(k))
+        for k in WATCH
+        if pinned.get("files", {}).get(k) != current["files"].get(k)
+    }
     if drift:
         raise SystemExit(f"upstream drift: {json.dumps(drift, indent=2)}")
+    if current["commit"] and pinned.get("commit") and current["commit"] != pinned["commit"]:
+        print(
+            f"commit moved {pinned['commit']} -> {current['commit']} "
+            "but watched files match the pin"
+        )
     print("no upstream drift")
 
 

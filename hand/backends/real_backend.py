@@ -26,7 +26,7 @@ class RealBackend(HandBackend):
             from wuji_sdk import Handedness, SdkManager
         except ImportError as exc:  # pragma: no cover
             raise NotImplementedError(
-                "wuji-sdk is not installed. See https://docs.wuji.tech/docs/zh/wuji-sdk/latest/"
+                "wuji-sdk is not installed. See https://docs.wuji.tech/en/wuji-hand2/v2.3/about (SDK ≥ v2026.12.7)."
             ) from exc
         if self._hand is not None:
             return

@@ -63,9 +63,17 @@ def test_topology_from_official_docs() -> None:
     assert spec.n_active_dof == 20
     assert spec.n_total_dof == 20
     assert spec.coupling_type == "none"
-    assert spec.product_mass_kg == pytest.approx(0.745)
-    assert spec.skeleton_mass_kg == pytest.approx(0.6207)
+    assert spec.raw["hardware_revision"] == "2.3"
+    assert spec.raw["model_revision"] == "hand2_3"
+    assert spec.product_mass_kg == pytest.approx(0.855)
+    assert spec.skeleton_mass_kg == pytest.approx(0.6874)
+    assert spec.raw["sim_cover_mass_kg"]["value"] == pytest.approx(0.7832)
+    assert spec.raw["mount_mass_kg"]["value"] == pytest.approx(0.0621)
     assert abs(spec.skeleton_mass_kg - spec.product_mass_kg) / spec.product_mass_kg > 0.1
+    speeds = spec.raw["motor_max_velocity_rad_s"]
+    assert speeds["index_finger_pip"] == pytest.approx(38.0)
+    assert speeds["thumb_ip"] == pytest.approx(45.0)
+    assert spec.raw["control_mode"] == "MIT_V2_force_position_hybrid"
 
 
 def test_joint_order_unique_and_matches_map() -> None:
@@ -88,6 +96,8 @@ def test_command_schema_resolves_hand_dim() -> None:
     assert command_dim(spec) == 32 + 2 * spec.n_active_dof + 3
     frames = load_frames()
     assert frames["frames"]["left_wrist"]["t800_link"] == "LINK_WRIST_END_L"
+    assert frames["frames"]["left_hand_root"]["wuji_link"] == "l_mount"
+    assert frames["frames"]["right_hand_root"]["wuji_link"] == "r_mount"
 
 
 def test_flat_vector_roundtrip() -> None:

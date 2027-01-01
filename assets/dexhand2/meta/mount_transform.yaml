@@ -1,17 +1,18 @@
-# Hand-to-robot mount. Hand-side numbers come from official with-mount MJCF.
+# Hand-to-robot mount. Hand-side numbers come from official Hand 2.3 MJCF.
 # Robot-side (T800 flange) rotation MUST come from CAD assembly — do not guess.
 
 schema_version: "1.0"
 
-# Official with-mount MJCF: {side}_wrist is a child of {side}_mount
-# right.xml: pos="0.003 0.00025016 -0.0285" quat="1 0 0 8.1995e-06"
+# Official 2.3 Bare MJCF: {side}_wrist is a child of {side}_mount (root).
+# right.xml: pos="0.00300091572531 -1.66771688433e-05 -0.0285013256338"
+#            quat="1 9.52108587e-19 -2.99790213e-20 -2.23623056e-05"
 hand_mount_to_wrist:
-  source: third_party/wuji-description/hand2/hand2_beta1/body/mjcf/right_with_mount.xml
-  pos_m: [0.003, 0.00025016, -0.0285]
-  quat_wxyz: [1.0, 0.0, 0.0, 8.1995e-06]
+  source: third_party/wuji-description/hand2/hand2_3/body/mjcf/right.xml
+  pos_m: [0.00300091572531, -0.0000166771688433, -0.0285013256338]
+  quat_wxyz: [1.0, 9.52108587e-19, -2.99790213e-20, -2.23623056e-05]
   mount_link: "{side}_mount"
   wrist_link: "{side}_wrist"
-  mount_mass_kg: 0.069
+  mount_mass_kg: 0.0621
 
 # SONIC-tracked wrist body on the humanoid (see interface/frames.yaml).
 humanoid:
@@ -22,13 +23,15 @@ humanoid:
   t800pro_right_wrist_link: LINK_WRIST_ROLL_R
 
 # Transform from T800 wrist link to Wuji {l,r}_mount.
-# Official Hand 2 mount STEP now exists:
-#   hand2/hand2_beta1/attachment/wuji-hand2-description-{left,right}-mount_beta1_step.STEP
+# Official adapter-flange STEP:
+#   hand2/hand2_3/attachment/wuji-hand2-description-adapter-flange_hand2_3_step.STEP
 # T800 wrist flange CAD is still required to fill this SE(3).
+# Identity weld is forbidden for policy eval.
 t800_wrist_to_hand_mount:
   pos_m: REQUIRED_INPUT
   quat_wxyz: REQUIRED_INPUT
-  cad_source_hand: hand2/hand2_beta1/attachment/wuji-hand2-description-right-mount_beta1_step.STEP
+  cad_source_hand: hand2/hand2_3/attachment/wuji-hand2-description-adapter-flange_hand2_3_step.STEP
+  cad_source_hand_mount: hand2/hand2_3/attachment/wuji-hand2-description-right-mount_hand2_3_step.STEP
   cad_source_robot: REQUIRED_INPUT
 
 frames:
