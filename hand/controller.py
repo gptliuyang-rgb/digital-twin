@@ -41,7 +41,11 @@ def mit_torque(
     kp: np.ndarray,
     kd: np.ndarray,
 ) -> np.ndarray:
-    """MIT force-position hybrid: τ = kp (qd − q) + kd (dqd − dq) + τ_ff."""
+    """MIT / MIT_V2 force-position hybrid: τ = kp (qd − q) + kd (dqd − dq) + τ_ff.
+
+    Official Hand 2.3 MIT_V2 powers on with kp = kd = 0; the client must set
+    gains before enable. Do not treat MJCF sim_kp/sim_kv as hardware_kp.
+    """
     return kp * (q_des_rad - q_rad) + kd * (dq_des_rad_s - dq_rad_s) + tau_ff
 
 

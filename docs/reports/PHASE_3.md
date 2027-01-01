@@ -6,6 +6,7 @@
 - Backends: mock, mujoco, isaac, real (SDK, optional import)
 - Primitives: open, power_grasp, pinch, gun_grip, flat_support
 - Official retarget wrapper (no invented IK scale)
+- Spec records MIT_V2 power-on kp=kd=0 (must set gains before enable)
 
 ## Tests
 

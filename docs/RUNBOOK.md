@@ -4,8 +4,11 @@
 
 ```bash
 python3 -m pip install -e ".[dev]"
-./scripts/bootstrap_resources.sh   # official Hand 2 + T800 URDF
+./scripts/bootstrap_resources.sh   # official Hand 2.3 + T800 URDF
 make test
+make ingest-official               # needs third_party/wuji-description
+make build-assets
+make check-drift
 make check-spec                    # expected to FAIL until REQUIRED_INPUT is filled
 ```
 

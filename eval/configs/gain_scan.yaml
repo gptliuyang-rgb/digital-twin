@@ -1,0 +1,11 @@
+# 3×3 MIT gain scan while hardware_kp/kd remain REQUIRED_INPUT.
+# Scales multiply official MJCF sim_kp / sim_kv. Report range, not a single success rate.
+# Do not write these scales into hardware_kp.
+
+schema_version: "1.0"
+source: assets/dexhand2/meta/dexhand2_spec.yaml
+kp_scale: [0.5, 1.0, 2.0]
+kv_scale: [0.5, 1.0, 2.0]
+note: >
+  Official 2.3 MIT_V2 powers on with kp=kd=0. These scales only apply to the
+  uncalibrated MJCF position actuators used in simulation.

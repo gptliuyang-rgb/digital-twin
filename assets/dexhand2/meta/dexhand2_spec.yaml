@@ -2,20 +2,28 @@
 # Values with a `source:` key were copied from official docs or official MJCF/URDF.
 # Values equal to REQUIRED_INPUT must NOT be guessed. Loaders raise SpecIncompleteError.
 #
-# Official product docs: https://docs.wuji.tech/docs/en/wuji-hand/latest/overview/
-# Official models:       third_party/wuji-description/hand2/hand2_beta1/
-# Usage constraints:     https://docs.wuji.tech/docs/en/wuji-hand/latest/usage-constraints/
-# SDK:                   https://docs.wuji.tech/docs/zh/wuji-hand/latest/sdk-reference/
+# Official product docs (2.3 Beta, non-tactile prototype):
+#   https://docs.wuji.tech/en/wuji-hand2/v2.3/about
+#   https://docs.wuji.tech/zh/wuji-hand2/v2.3/specs.md
+#   https://docs.wuji.tech/docs/en/wuji-hand2/v2.3/load-model
+# Official models: third_party/wuji-description/hand2/hand2_3/   (tag v2026.12.21)
+# Usage constraints / SDK: see docs/RESOURCES.md
 #
-# Beta 1 prototype. Parameters do not represent the final product.
+# Parameters do not represent the final product.
 
 schema_version: "1.0"
 product_name: "Wuji Hand 2"
 internal_name: DexHand2
-hardware_revision: beta1
-model_revision: hand2_beta1
+hardware_revision: "2.3"
+model_revision: hand2_3
 upstream_repo: https://github.com/wuji-technology/wuji-description
-upstream_path: hand2/hand2_beta1/body
+upstream_path: hand2/hand2_3/body
+upstream_tag: v2026.12.21
+upstream_commit: 21af8a041ede95e8e8c9993db85a2dd7c4646e72
+compat_revisions:
+  hand2_1: "20-DoF identity; no fingertip sensor-frame links (28 URDF links bare)"
+  hand2_2: "same 33-link bare layout as 2.3; heavier (sim bare 0.6923284 kg)"
+  hand2_beta1: "removed from wuji-description on 2026-10-12; do not pin"
 
 # ---------------------------------------------------------------------------
 # Topology (official)
@@ -24,7 +32,7 @@ n_fingers: 5                 # count
 n_active_dof: 20             # motor count; 4 per finger
 n_total_dof: 20              # serial direct-drive, no passive joints
 kinematics: serial_direct_drive_revolute
-coupling_type: none          # official: "no nonlinear kinematic coupling"
+coupling_type: none          # official: "旋转关节串联直驱，无非线性运动学关系"
 coupling_matrix: identity    # C = I_20 ; q_passive is empty
 min_grasp_diameter_m: 0.0
 
@@ -54,35 +62,33 @@ joint_order:
   - pinky_pip
   - pinky_dip
 
-# Official MJCF joint ranges, radian. Source: hand2_beta1/body/mjcf/right.xml
-# Product-page degree ranges for thumb/little match these after deg2rad (within rounding).
+# Official MJCF joint ranges, radian. Source: hand2/hand2_3/body/mjcf/right.xml
+# Specs page degree ranges for thumb/little match these after deg2rad (within rounding).
 joint_limits_rad:
   thumb_cmc_flex:           [-1.187, 1.291]   # product: -68° .. 74°
   thumb_cmc_abd:            [-1.484, 0.698]   # product: -85° .. 40°
-  thumb_mcp:                [-1.047, 1.570]   # product: -60° .. 90°
-  thumb_ip:                 [-1.047, 1.570]   # product: -60° .. 90°
-  index_finger_mcp_flex:    [-1.047, 1.570]
+  thumb_mcp:                [-1.047, 1.57]    # product: -60° .. 90°
+  thumb_ip:                 [-1.047, 1.57]    # product: -60° .. 90°
+  index_finger_mcp_flex:    [-1.047, 1.57]
   index_finger_mcp_abd:     [-0.698, 0.698]
   index_finger_pip:         [-1.047, 2.094]
-  index_finger_dip:         [-1.047, 1.570]
-  middle_finger_mcp_flex:   [-1.047, 1.570]
+  index_finger_dip:         [-1.047, 1.57]
+  middle_finger_mcp_flex:   [-1.047, 1.57]
   middle_finger_mcp_abd:    [-0.698, 0.698]
-  middle_finger_pip:        [-1.047, 2.094]
-  middle_finger_dip:        [-1.047, 1.570]
-  ring_finger_mcp_flex:     [-1.047, 1.570]
+  middle_finger_pip:         [-1.047, 2.094]
+  middle_finger_dip:         [-1.047, 1.57]
+  ring_finger_mcp_flex:     [-1.047, 1.57]
   ring_finger_mcp_abd:      [-0.698, 0.698]
-  ring_finger_pip:          [-1.047, 2.094]
-  ring_finger_dip:          [-1.047, 1.570]
-  pinky_mcp_flex:           [-1.047, 1.570]   # product little-finger J1: -60° .. 90°
+  ring_finger_pip:         [-1.047, 2.094]
+  ring_finger_dip:         [-1.047, 1.57]
+  pinky_mcp_flex:           [-1.047, 1.57]    # product little-finger J1: -60° .. 90°
   pinky_mcp_abd:            [-0.698, 0.698]   # product: -40° .. 40°
   pinky_pip:                [-1.047, 2.094]   # product: -60° .. 120°
-  pinky_dip:                [-1.047, 1.570]   # product: -60° .. 90°
+  pinky_dip:                [-1.047, 1.57]    # product: -60° .. 90°
 
 joint_zero_definition: >
-  Official MJCF/URDF q = 0. CHANGELOG states zero-position fingertip sites are
-  the frozen coordinate contract. Product docs do not state whether q=0 is
-  "fully open" or a rest pose. Zero-calibration accuracy is still being
-  optimized (usage-constraints). Do not assume q=0 == fully open until FAE confirms.
+  Official MJCF/URDF q = 0. Product docs do not state whether q=0 is
+  "fully open" or a rest pose. Do not assume q=0 == fully open until FAE confirms.
 joint_sign_convention: >
   Positive rotation follows the official MJCF joint axis (right-hand rule).
   Right-hand flex joints use axis +X; abduction joints use axis +Y.
@@ -92,28 +98,53 @@ joint_sign_convention: >
 # ---------------------------------------------------------------------------
 # Dynamics
 # ---------------------------------------------------------------------------
-# Official URDF (skeleton only, no-mount) sums to 0.6207 kg.
+# Default (Bare) URDF/MJCF includes {l,r}_mount and 5 fingertip pad links.
+# There is no separate `_with_mount` variant on 2.1/2.2/2.3.
 skeleton_mass_kg:
-  value: 0.6207
+  value: 0.6874
   source: urdf_inertial_sum
-  path: hand2/hand2_beta1/body/urdf/right.urdf
+  path: hand2/hand2_3/body/urdf/right.urdf
+  n_inertial_tags: 27
+  includes_mount: true
+  includes_fingertip_pads: true
+  note: Official load-model table "Bare 687.4 g / 33 URDF links".
+sim_cover_mass_kg:
+  value: 0.7832
+  source: urdf_inertial_sum
+  path: hand2/hand2_3/body/urdf/right_with_cover.urdf
+  n_inertial_tags: 48
+  n_urdf_links: 54
+  cover_delta_kg: 0.0958
 mount_mass_kg:
-  value: 0.069
-  source: urdf_inertial
-  path: hand2/hand2_beta1/body/urdf/right_with_mount.urdf
-# Product page: 745 ± 10 g with soft body, excluding cables.
+  value: 0.0621
+  source: mjcf_inertial
+  path: hand2/hand2_3/body/mjcf/right.xml
+  body: r_mount
+# Product curb weight. Specs page 2026-12.
 total_mass_kg:
-  value: 0.745
-  tolerance_kg: 0.010
+  value: 0.855
+  tolerance_frac: 0.05
   includes_soft_body: true
-  includes_cables: false
-  source: https://docs.wuji.tech/docs/en/wuji-hand/latest/overview/
-soft_body_mass_delta_kg:
-  value: 0.1243   # 0.745 - 0.6207; NOT independently measured
-  source: derived_product_minus_urdf
-  note: Soft body is NOT in the simulation model. Do not treat this as a measured CoM.
+  includes_skin: true
+  includes_wrist_harness: true
+  includes_breakout_cable: true
+  includes_adapter_mount: true
+  includes_adapter_flange: true
+  breakdown_kg:
+    mount_and_flange: 0.062
+    soft_pad: 0.096
+    skin: 0.014
+    wrist_harness_and_breakout: 0.044
+  source: https://docs.wuji.tech/zh/wuji-hand2/v2.3/specs.md
+# Cover/glove sim excludes harness (~40–44 g), fasteners (~4.3 g), physical skin (~14.4 g).
+# 0.855 − 0.7832 = 0.0718 kg. Do NOT hang this delta until CoM is measured.
+uncounted_curb_minus_cover_kg:
+  value: 0.0718
+  source: derived_product_minus_cover_urdf
+  note: Not a measured CoM. Do not attach as a point mass for SONIC training.
 
-dimensions_m: [0.180, 0.080, 0.040]   # L x W x T, fingers fully extended
+dimensions_m: [0.180, 0.080, 0.040]   # L x W x T, fingers fully extended, excl. mount/flange
+length_with_mount_flange_m: 0.211     # specs: 约 211 mm, pose-dependent
 finger_length_m:
   index: 0.137
   middle: 0.137
@@ -121,31 +152,44 @@ finger_length_m:
   little: 0.134
   thumb: 0.140
 
-# Wrist-frame CoM of the physical hand (with soft body) is NOT in the URDF.
+# Wrist-frame CoM of the physical hand (curb, with harness/skin) is NOT in the URDF.
 com_in_wrist_frame_m: REQUIRED_INPUT   # m, must be measured; drives WBC dynamics
 
 link_masses:
   source: cad_urdf
-  note: Per-link masses are in the official URDF inertial tags. Soft-body mass is not distributed.
+  note: Per-link masses are in the official URDF inertial tags. Harness/skin mass is not distributed.
 
 # ---------------------------------------------------------------------------
 # Actuators
 # ---------------------------------------------------------------------------
 backdrivable: true
 motor_control: FOC
-control_mode: MIT_force_position_hybrid
-# tau = kp*(qd - q) + kd*(dqd - dq) + tau_ff   (official MIT form)
+control_mode: MIT_V2_force_position_hybrid
+# Hardware default on 2.3: MIT_V2. Compatible with MIT v1 and Pos Mode.
+# τ = kp*(qd - q) + kd*(dqd - dq) + τ_ff
+# MIT_V2: every power-up kp=kd=0 until the client sets gains (specs.md).
 control_rate_hz: 1000          # × 20 axes
 voltage_v: 12
+voltage_range_v: [11, 13]
 psu: "12V 20A"
-interface_type: ethernet_rj45_100BASE_TX
+rated_continuous_input_power_w: 18   # 25 °C, whole-hand thermal; not a per-joint rating
+interface_type: hybrid_power_ethernet_breakout_rj45_xt30
+# Hand-side: 2 power + 5 signal hybrid connector. Breakout cable → RJ45 + XT30.
+# Beta 1 XT30+RJ45 two-cable form is gone; keep backends swappable.
 factory_ip:
   left: "192.168.1.110"
   right: "192.168.1.111"
-  port: 50001
+  data_port: 50001
+  discovery_port: 50000
+network_rtt_ms:
+  typical_lt: 1
+  source: specs.md "通信延迟 < 1 ms"
+  note: This is network RTT, NOT command-to-motion latency. command_latency_ms stays REQUIRED_INPUT.
+firmware_min: v3.2.0
+sdk_min: v2026.12.7
+mit_v2_power_on_kp_kd: [0.0, 0.0]   # must set before enable; not hardware_kp
 
 # Simulation forcerange from official MJCF (N·m). NOT committed hardware ratings.
-# Usage constraints: "The prototype's measured load values aren't committed external values."
 sim_actuator_forcerange_nm:
   thumb_cmc_flex: 0.6
   thumb_cmc_abd: 0.6
@@ -168,7 +212,8 @@ sim_actuator_forcerange_nm:
   pinky_pip: 0.3
   pinky_dip: 0.3
 
-# Official MJCF kp/kv. Docs: carried over from Wuji Hand (gen-1) pending Hand 2 sys-id.
+# Official MJCF kp/kv (identical numeric values to gen-1 carry-over on 2.1/2.2/2.3).
+# USD docs: default drives only hold the Play pose. Do not copy onto hardware_kp.
 sim_kp:
   thumb_cmc_flex: 0.40844710645048043
   thumb_cmc_abd: 0.6858601063643346
@@ -211,21 +256,46 @@ sim_kv:
   pinky_mcp_abd: 0.018732177029667153
   pinky_pip: 0.00951005441616486
   pinky_dip: 0.009017295241756363
-sim_gains_status: uncalibrated_carried_from_wuji_hand_gen1
+sim_gains_status: uncalibrated_official_mjcf_not_hand2_sysid
 
 motor_max_torque_nm: REQUIRED_INPUT   # N·m per active joint, hardware effective
-motor_max_velocity_rad_s: REQUIRED_INPUT
+# 12 V no-load datasheet speeds (rad/s). Loaded speed is lower. NOT the safety-filter limit.
+motor_max_velocity_rad_s:
+  source: https://docs.wuji.tech/zh/wuji-hand2/v2.3/specs.md
+  condition: 12V_no_load
+  thumb_cmc_flex: 15.0
+  thumb_cmc_abd: 17.5
+  thumb_mcp: 28.0
+  thumb_ip: 45.0
+  index_finger_mcp_flex: 15.0
+  index_finger_mcp_abd: 9.5
+  index_finger_pip: 38.0
+  index_finger_dip: 35.0
+  middle_finger_mcp_flex: 15.0
+  middle_finger_mcp_abd: 9.5
+  middle_finger_pip: 38.0
+  middle_finger_dip: 35.0
+  ring_finger_mcp_flex: 15.0
+  ring_finger_mcp_abd: 9.5
+  ring_finger_pip: 38.0
+  ring_finger_dip: 35.0
+  pinky_mcp_flex: 15.0
+  pinky_mcp_abd: 9.5
+  pinky_pip: 38.0
+  pinky_dip: 35.0
 gear_ratio: REQUIRED_INPUT            # direct-drive → likely 1, but do not assume
 hardware_kp: REQUIRED_INPUT           # MIT kp after Hand 2 system identification
 hardware_kd: REQUIRED_INPUT           # MIT kd after Hand 2 system identification
 
-# Default armature from official MJCF <default><joint armature="0.0002">;
-# MCP flex / thumb cmc joints override to 0.0005.
-default_armature_kgm2: 0.0002
-mcp_flex_armature_kgm2: 0.0005
+# Default armature from official 2.3 MJCF <default><joint armature=...>;
+# several joints override (see ingest report).
+default_armature_kgm2: 3.869454225024e-05
 
 # ---------------------------------------------------------------------------
-# Contact — Beta 1 soft body / skin not locked. MUST be measured.
+# Contact — 2.3 Beta soft body / skin still not a frozen production spec.
+# Official Bare MJCF collides pad meshes as convex hulls (group 2). That is
+# still the wrong contact shape for box grasp; derived assets replace them
+# with spheres. Friction/stiffness MUST be measured.
 # ---------------------------------------------------------------------------
 fingertip_material: REQUIRED_INPUT     # silicone | TPU | rigid | other
 fingertip_geometry_radius_m: REQUIRED_INPUT
@@ -234,23 +304,29 @@ friction_vs_cardboard_dynamic: REQUIRED_INPUT
 normal_stiffness_n_per_m: REQUIRED_INPUT
 soft_body_batch_id: REQUIRED_INPUT
 skin_batch_id: REQUIRED_INPUT
-skin_present: REQUIRED_INPUT           # bool, skin is user-removable
+skin_present: REQUIRED_INPUT           # bool; docs say skin is required in operation
 firmware_version: REQUIRED_INPUT
 
-# Official MJCF contact: condim default (3) unless we patch derived assets to 4.
-derived_contact_condim: 4              # recommended for box grasp; not yet in upstream
+derived_contact_condim: 4              # recommended for box grasp; not upstream default
+derived_pad_mesh: "*_tip_sensor_frame.STL"
+derived_pad_n_spheres: 3
+derived_site_surface_gate_m: 0.002
 
 # ---------------------------------------------------------------------------
 # Sensing
 # ---------------------------------------------------------------------------
-# Beta 1: fingertip tactile NOT provided. Beta 2 hardware + fw v2.1.0 + SDK 2026.7.21+.
-has_tactile: false                     # this repo's default target is Beta 1
-tactile_layout: none_on_beta1
+# 2.3 overview: non-tactile prototype. Skin has no sensing. Sim still has
+# tip_sensor_frame links (reserved mount, pad mass). Confirm YOUR unit.
+has_tactile: false
+tactile_layout: none_on_2_3_overview
 has_joint_encoder: true
 has_current_sense: true                # effort field is in amperes, not N·m
-has_imu: true                          # 100 Hz accel/gyro, no onboard orientation
-# Confirm whether YOUR unit is actually Beta 2 (tactile pads):
+has_imu: true                          # 100 Hz accel/gyro, palm, no onboard orientation
+imu_accel_range_g: 16
+imu_gyro_range_deg_s: 2000
 hardware_has_tactile: REQUIRED_INPUT   # bool, ask FAE / inspect unit
+active_palm_cooling_fan: true          # 2.3; not removable; do not block inlet/outlet
+wrist_camera_mount_holes: true         # 2.3 mechanical; camera calib still REQUIRED
 
 # ---------------------------------------------------------------------------
 # Communication / delay
@@ -265,9 +341,10 @@ controller_safety:
 human_to_hand_scale: REQUIRED_INPUT
 
 official_known_gaps:
-  - fingertip_soft_pad_not_in_collision
+  - fingertip_pad_collision_is_convex_hull
   - sim_gains_not_hand2_identified
-  - soft_body_and_skin_unlocked
-  - sim_model_skeleton_only
-  - collision_is_convex_hull
-  - interface_form_will_change
+  - soft_body_and_skin_not_a_frozen_production_spec
+  - sim_cover_is_rigid_not_deformable
+  - curb_mass_not_in_urdf_com
+  - t800_flange_se3_unknown
+  - hybrid_connector_breakout_must_stay_swappable
